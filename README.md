@@ -101,7 +101,7 @@ Each linked chapter has a shortcut to its exercise. The editor runs a compact Py
 | 19 | [Control as inference · Part 1](https://www.youtube.com/watch?v=MzVlYYGtg0M) | Berkeley RAIL · CS 285 | [Experiment](https://michellejdong.github.io/reinforcement-learning-lab/#gibbs) |
 | 20 | [Control as inference · Part 2](https://www.youtube.com/watch?v=1NgU3EKHlpY) | Berkeley RAIL · CS 285 | [Experiment](https://michellejdong.github.io/reinforcement-learning-lab/#ensemble) |
 
-For a longer treatment, see Richard S. Sutton and Andrew G. Barto, [*Reinforcement Learning: An Introduction*](https://www.incompleteideas.net/book/the-book-2nd.html), second edition. This independent guide uses illustrative environments and synthetic rewards.
+For a longer treatment, see Richard S. Sutton and Andrew G. Barto, [*Reinforcement Learning: An Introduction*](https://mitpress.mit.edu/9780262039246/reinforcement-learning/), second edition. This independent guide uses illustrative environments and synthetic rewards.
 
 ## Run or rebuild
 
