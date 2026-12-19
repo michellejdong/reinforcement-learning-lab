@@ -14,6 +14,19 @@ A first course in reinforcement learning built around experiments. Choose a rout
 4. [Build an n-step target](https://michellejdong.github.io/reinforcement-learning-lab/#credit). Stop after two rewards and compare the prediction with a completed episode.
 5. [Try a Python exercise](https://michellejdong.github.io/reinforcement-learning-lab/#coding). Run the starter, read the checks, and change the function. Your draft stays separate from the reference solution.
 
+## Reset an experiment
+
+Use **Reset** beside the experiment to restore its initial settings, stop its timers and clear its results. The opening diagram and Bellman example share the discount. The comparison with SARSA uses the Q-learning discount.
+
+| Control | What changes | What stays |
+| --- | --- | --- |
+| Restart run | Starts a fresh value table, Q table or policy update sequence | The chosen learning and environment settings |
+| Clear samples or Clear walks | Removes the accumulated observations | Slider values and first-action choice |
+| Reset choice | Restores the sampled side road in the SARSA comparison | Training data and discount |
+| Reset code | Restores the current starter after confirmation if the draft has changed | Other drafts and all solved marks |
+| Reset library | Closes the player and selects the first lecture | All experiments |
+| Reset quiz | Clears answers and the score, then returns to the first question | Experiments and code |
+
 ## From the first action to a fixed point
 
 The first action is specified in the action value. The policy determines later choices, and the environment supplies the next states and rewards.
@@ -104,7 +117,7 @@ npm run build
 npm test
 ```
 
-Run `node verify.cjs` directly to check the existing build without installing packages. The test harness checks the numerical models, the Fourier solution against the Bellman equation, the feedback gain, the 44 Python test cases, equation renderer, Python starters and reference solutions, plus selected UI logic using a mock DOM.
+Run `node verify.cjs` directly to check the existing build without installing packages. The test harness checks the numerical models, Fourier solution, feedback gain, equations, all Python starters and 44 solution checks. A mock DOM exercises the reset controls, training timers, quiz and draft preservation. The gradient test compares the analytic expression with a numerical derivative and an explicit average over outcomes.
 
 ## Credits
 

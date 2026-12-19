@@ -13,10 +13,16 @@ class El{
  getAttribute(){return '#intro'}
 }
 const all={};for(const m of html.matchAll(/id="([^"]+)"/g)){assert(!all[m[1]],'duplicate id '+m[1]);all[m[1]]=new El(m[1])}
-for(const m of html.matchAll(/<input[^>]+id="([^"]+)"[^>]+value="([^"]+)"[^>]*>/g))all[m[1]].value=m[2];
-all.viMode.value='optimal';all.pgBaseline.value='value';const buttons=Array.from({length:4},(_,i)=>{let el=new El();el.dataset.move=i;return el});
+for(const m of html.matchAll(/<input[^>]+id="([^"]+)"[^>]+value="([^"]+)"[^>]*>/g))all[m[1]].value=all[m[1]].defaultValue=m[2];
+for(const name of ['viMode','pgBaseline']){
+ const el=all[name];
+ const list=html.split('<select id="'+name+'">')[1].split('</select>')[0];
+ el.options=Array.from(list.matchAll(/<option value="([^"]+)"/g),x=>x[1]);
+ Object.defineProperty(el,'selectedIndex',{set(i){this.value=this.options[i]}});
+ el.selectedIndex=0;
+}const buttons=Array.from({length:4},(_,i)=>{let el=new El();el.dataset.move=i;return el});
 let seed=1337; const math=Object.create(Math); math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const ctx=vm.createContext({document:{getElementById:id=>{assert(all[id],'Missing ID '+id);return all[id]},createElement:()=>new El(),querySelectorAll:s=>s==='[data-move]'?buttons:[],querySelector:()=>new El(),documentElement:{scrollHeight:2000,dataset:{theme:"light"}}},window:{devicePixelRatio:1,scrollY:0,innerHeight:800,addEventListener(){}},setInterval:()=>1,clearInterval(){},console,assert,Math:math});
+const ctx=vm.createContext({document:{getElementById:id=>{assert(all[id],'Missing ID '+id);return all[id]},createElement:()=>new El(),querySelectorAll:s=>s==='[data-move]'?buttons:[],querySelector:()=>new El(),documentElement:{scrollHeight:2000,dataset:{theme:"light"}}},window:{devicePixelRatio:1,scrollY:0,innerHeight:800,addEventListener(){}},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},console,assert,Math:math});
 vm.runInContext(script,ctx);
 vm.runInContext(`
 assert.equal($('manualGrid').children.length,25);
@@ -124,4 +130,108 @@ playlistOrder.forEach(i=>assert(lectures[i]));
 `,ctx);
 assert.equal(labs.length,11);
 console.log('PASS: path probabilities, Gibbs response, lattice Green function, feedback control and 20 lecture mappings.');
+
+
+// Regression tests for local reset buttons, timer cleanup, and independently known answers.
+const resets=Array.from(html.matchAll(/class="btn restore" id="([^"]+)"/g),x=>x[1]);
+assert.equal(resets.length,22);
+assert.equal(new Set(resets).size,resets.length);
+ctx.checkRestore=new Set(resets);
+ctx.confirm=()=>true;
+ctx.Option=class{constructor(label,value){this.label=label;this.value=value}};
+El.prototype.replaceChildren=function(...nodes){this.children=nodes};
+El.prototype.setAttribute=function(k,v){this[k]=v};
+El.prototype.append=function(...nodes){this.children.push(...nodes)};
+ctx.document.createTextNode=s=>s;
+El.prototype.addEventListener=function(){};
+ctx.document.querySelectorAll=s=>s==='[data-move]'?buttons:[];
+ctx.document.querySelector=s=>new El();
+all.challenges.textContent=JSON.stringify(labs);
+const storeStub=new Map();
+ctx.localStorage={getItem:k=>storeStub.get(k)??null,setItem:(k,v)=>storeStub.set(k,v)};
+vm.runInContext(`
+function hit(id){assert.equal(typeof $(id).onclick,'function',id);$(id).onclick();checkRestore.delete(id)}
+function setTo(id,v){$(id).value=String(v)}
+function changed(...ids){
+ for(const id of ids) setTo(id,Number($(id).defaultValue)===0?.5:0)
+}
+function backToInitial(...ids){for(const id of ids)near(val(id),Number($(id).defaultValue))}
+const themeBefore=document.documentElement.dataset.theme;
+hit('quizReset');
+assert.equal(qi,0);assert.equal(qs,0);assert(!answered);
+assert.equal(quiz.length,16);
+const expectedAnswers=[1,2,0,1,0,2,0,1,1,0,2,1,2,0,1,2];
+quiz.forEach((entry,i)=>{
+ assert.equal(entry.a.length,3);assert.equal(entry.correct,expectedAnswers[i]);
+ $('quizOptions').children[expectedAnswers[i]].onclick();
+ assert.equal(qs,i+1);$('quizOptions').children[expectedAnswers[i]].onclick();assert.equal(qs,i+1);
+ if(i===4)assert($('quizResult').innerHTML.includes('katex'));
+ hit('quizNext')
+});
+hit('quizReset');assert.equal(qs,0);assert.equal(qi,0);
+manualMove(0);manualMove(1);assert.equal(mPos,16);assert.equal(mScore,-5);
+hit('manualReset');assert.equal(mPos,START);assert.equal(mSteps,0);assert.equal(mLast,null);
+changed('bellGamma','bellPolicy');hit('heroReset');backToInitial('bellGamma','heroDiscount');near(val('bellPolicy'),0);
+setTo('bellGamma',.57);bellDraw();near(+$('bellB').textContent-Number($('bellA').textContent),.01);
+setTo('bellGamma',.58);bellDraw();near(+$('bellA').textContent-Number($('bellB').textContent),.06);
+hit('bellReset');backToInitial('bellGamma','bellPolicy','heroDiscount');
+near(+$('bellAvg').textContent,9.85);near(+$('bellMax').textContent,11);
+changed('discountRange');hit('discountReset');backToInitial('discountRange');
+for(const name of ['expectReset','symbolReset']){
+ setTo('pAction',1);setTo('pSuccess',0);clearSamples();hit('sampleBtn');
+ near(sampleSum,-500);hit('sampleReset');near(samples,0);near(val('pAction'),1);
+ setTo('pAction',0);expectDraw();near(+$('expectV').textContent,4);
+ hit('sampleBtn');explain(4);hit(name);
+ backToInitial('pAction','pSuccess');assert.equal(samples,0);assert.equal(currentSymbol,0);
+ near(+$('expectV').textContent,5.95);near(+$('expectQA').textContent,7)
+}
+for(const name of ['viReset','viParamReset']){
+ setTo('viMode','random');setTo('viGamma',.8);setTo('viSlip',.5);viInspected=9;
+ viSweep();hit('viRun');assert(viTimer!==null);hit('viAgain');
+ assert.equal(viTimer,null);assert.equal(viN,0);assert.equal(val('viSlip'),.5);
+ viSweep();hit('viRun');hit(name);assert.equal(viTimer,null);assert.equal(viN,0);
+ assert.equal(viInspected,START);assert.equal($('viMode').value,'optimal');
+ backToInitial('viGamma','viSlip');assert.equal(viResidual.length,0);assert(V.every(x=>x===0));
+}
+setTo('steps',4);setTo('stepGamma',1);setTo('guess',11);stepDraw();assert($('guess').disabled);near(+$('tdTarget').textContent,7);
+hit('stepReset');backToInitial('steps','stepGamma','guess');assert(!$('guess').disabled);near(+$('tdTarget').textContent,2.96);
+for(const name of ['qReset','qParamReset']){
+ setTo('qAlpha',.75);setTo('qGamma',.4);setTo('qEpsilon',1);qInspected=9;
+ hit('qEpisode');hit('qAuto');assert(qTimer!==null);hit('qAgain');assert.equal(qTimer,null);
+ assert.equal(episodes,0);near(val('qGamma'),.4);
+ hit('qEpisode');chosenNext=-3;hit('choiceReset');assert.equal(episodes,1);assert.equal(chosenNext,2);near(val('qGamma'),.4);
+ hit('qAuto');hit(name);backToInitial('qAlpha','qEpsilon','qGamma');
+ assert.equal(qTimer,null);assert.equal(qInspected,START);assert.equal(episodes,0);assert.equal(goals,0);assert.equal(qReturns.length,0);assert.equal(lastTD,null);
+ assert(visits.every(x=>x===0));assert(Q.flat().every(x=>x===0))
+}
+setTo('pgBatch',1);setTo('pgTheta',0);setTo('pgRate',.6);setTo('pgBaseline','zero');pgStep(true);
+near(pgLastExact,.75);near(+$('pgExact').textContent,.75);assert(pgLast!==null);
+hit('pgAgain');assert.equal(pgN,0);near(val('pgRate'),.6);assert.equal(pgLast,null);
+pgStep(false);hit('pgReset');backToInitial('pgRate','pgBatch','pgTheta');
+assert.equal($('pgBaseline').value,'value');assert.equal(pgLastExact,null);
+for(const t of [-4,-1,0,.5,3]){
+ const p=bandit(t).p;
+ const exact=[.8*p*10*(1-p),-.2*p*5*(1-p),-.5*(1-p)*6*p,-.5*(1-p)*2*p].reduce((x,y)=>x+y,0);
+ near(exact,bandit(t).grad);near(exact,(bandit(t+.0001).J-bandit(t-.0001).J)/.0002);
+}
+setTo('rewardWeight',1);rewardDraw();near(+$('rewardShort').textContent,10);hit('rewardReset');backToInitial('rewardWeight');near(+$('rewardExplain').textContent,7.5);
+changed('keep','damping');hit('chainReset');backToInitial('keep','damping');
+firstAction=-1;setTo('walkP',0);setTo('walkQ',1);sampleWalk();near(walkTotal,-2000);hit('clearWalk');near(val('walkP'),0);
+sampleWalk();hit('walkReset');assert.equal(walkTrials,0);assert.equal(firstAction,0);backToInitial('walkP','walkQ');near(+$('walkMean').textContent,1.2);
+setTo('gGap',0);setTo('gTemp',.2);hit('gibbsReset');backToInitial('gGap','gTemp');
+setTo('heatTime',90);setTo('heatSite',-6);setTo('heatGamma',0);heatDraw();assert($('heatNext').disabled);
+hit('heatReset');backToInitial('heatTime','heatSite','heatGamma');assert(!$('heatNext').disabled);
+setTo('trapD',0);setTo('trapC',5);setTo('trapR',1.1);hit('trapReset');backToInitial('trapD','trapC','trapR');
+prepareVideo(19,true);assert($('videoStage').children[0].src.includes(lectures[19][0]));
+hit('filmReset');assert.equal(filmGroup,0);assert($('unload').hidden);assert(!$('videoStage').children[0].src);
+assert($('onYT').href.includes(lectures[0][0]));
+localStorage.setItem('rl3-passed0','1');localStorage.setItem('rl3-draft1','other exercise draft');
+codingLab();const ed=$('sourceCode');ed.value='my custom draft';ed.oninput();hit('hintButton');hit('solution');
+confirm=()=>false;hit('resetPy');assert(ed.readOnly);hit('draft');assert.equal(ed.value,'my custom draft');
+confirm=()=>true;hit('solution');hit('resetPy');assert(!ed.readOnly);assert.equal(ed.value,JSON.parse($('challenges').textContent)[0].starter);assert($('labHint').hidden);
+assert.equal(localStorage.getItem('rl3-passed0'),'1');assert.equal(localStorage.getItem('rl3-draft1'),'other exercise draft');
+assert.equal(document.documentElement.dataset.theme,themeBefore);
+assert.equal(checkRestore.size,0,Array.from(checkRestore));
+`,ctx);
+console.log('PASS: all 22 restore controls, scoped restarts, quiz key, draft protection, timer shutdown, and policy-gradient checks.');
 
