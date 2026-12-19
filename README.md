@@ -23,9 +23,16 @@ Next, open [Q-learning](https://michellejdong.github.io/reinforcement-learning-l
 | [Bellman equation](https://michellejdong.github.io/reinforcement-learning-lab/#bellman) | Expectation versus optimality equations | Compare the expected value and maximum action value. |
 | [Value iteration](https://michellejdong.github.io/reinforcement-learning-lab/#iteration) | Dynamic programming, contraction mappings, policy evaluation | Perform synchronous Bellman sweeps, vary stochasticity, and inspect the residual. |
 | [Q-learning](https://michellejdong.github.io/reinforcement-learning-lab/#qlearn) | Temporal-difference learning, exploration, model-free control | Train an agent under different learning rates and exploration probabilities. |
+| [Policy gradients](https://michellejdong.github.io/reinforcement-learning-lab/#gradient) | REINFORCE, the score-function identity, baselines, actor-critic | Compare exact and sampled gradient ascent on a stochastic policy. |
 | [Reward design](https://michellejdong.github.io/reinforcement-learning-lab/#alignment) | Reward misspecification and AI alignment | Change the relative weights of a tutoring objective and its speed proxy. |
 | [Algorithm map](https://michellejdong.github.io/reinforcement-learning-lab/#map) | Value-based, policy-based, actor-critic methods; Markov operators and fixed points | Connect RL to stochastic dynamics and spectral theory. |
-| [Check understanding](https://michellejdong.github.io/reinforcement-learning-lab/#quiz) | Conceptual retrieval practice | Answer six questions with immediate explanatory feedback. |
+| [Check understanding](https://michellejdong.github.io/reinforcement-learning-lab/#quiz) | Conceptual retrieval practice | Answer eight questions with immediate explanatory feedback. |
+
+## Study in your preferred theme
+
+- Switch between light and dark modes with the moon/sun control; the browser remembers your preference.
+- Read equations as native MathML generated from LaTeX, with real fraction bars, summation limits, and aligned derivations. Select **Copy TeX** to reuse an equation.
+- Click a cell in Q-learning to inspect its four action values. The policy-gradient lab compares an analytic objective with noisy REINFORCE estimates.
 
 ## The mathematical connections
 
@@ -46,6 +53,8 @@ python3 -m http.server 8000
 Visit [localhost:8000](http://localhost:8000). No installation, package dependencies, account, or build step is required. The simulations and explanations work offline; the external textbook link needs an internet connection.
 
 Run `node verify.cjs` for dependency-free numerical and interaction-logic checks. The test harness uses a lightweight mock DOM and seeded random sampling; it does not replace real browser visual testing.
+
+The 82 LaTeX expressions are authored in `source.html` and compiled with [KaTeX](https://katex.org/) to native MathML embedded in `index.html`. To edit and rebuild the LaTeX source, optionally run `npm install` then `npm run build`. The compiled tutorial requires no runtime dependencies.
 
 GitHub Pages serves the root of `main`, with `index.html` as the entry point and `.nojekyll` to bypass Jekyll processing.
 

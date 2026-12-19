@@ -1,0 +1,7 @@
+{
+  "name": "reinforcement-learning-lab",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": { "build": "node build.cjs", "test": "node verify.cjs" },
+  "devDependencies": { "katex": "0.16.22" }
+}
