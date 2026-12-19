@@ -1,0 +1,210 @@
+[
+  {
+    "section": "expectation",
+    "title": "Average over a policy",
+    "task": "A delivery robot chooses a shortcut with probability p. It succeeds with probability success for 10 points and loses 5 otherwise. The safe route averages 4. Return the policy’s expected score.",
+    "hint": "Compute the shortcut average first. Then use both policy probabilities.",
+    "starter": "def policy_value(p, success):\n    shortcut = success * 10 + (1 - success) * (-5)\n    safe = 4\n    return shortcut  # TODO: mix both routes\n\nprint(policy_value(0.65, 0.8))\n",
+    "solution": "def policy_value(p, success):\n    shortcut = success * 10 + (1 - success) * (-5)\n    return p * shortcut + (1 - p) * 4\n\nprint(policy_value(0.65, 0.8))\n",
+    "tests": [
+      [
+        "policy_value(0.65, 0.8)",
+        5.95
+      ],
+      [
+        "policy_value(0, 1)",
+        4
+      ],
+      [
+        "policy_value(1, 0)",
+        -5
+      ],
+      [
+        "policy_value(0.5, 0.5)",
+        3.25
+      ]
+    ]
+  },
+  {
+    "section": "discount",
+    "title": "Discount a trajectory",
+    "task": "A robot pays for two moves before reaching its goal. Return the discounted sum for any list, including an empty one.",
+    "hint": "Work backward. Each earlier reward adds to the discounted suffix.",
+    "starter": "def discounted(rewards, gamma):\n    value = 0\n    for r in reversed(rewards):\n        value = r + value  # TODO: discount the future\n    return value\n\nprint(discounted([-1,-1,10], 0.9))\n",
+    "solution": "def discounted(rewards, gamma):\n    value = 0\n    for r in reversed(rewards):\n        value = r + gamma * value\n    return value\n\nprint(discounted([-1,-1,10], 0.9))\n",
+    "tests": [
+      [
+        "discounted([-1,-1,10], 0.9)",
+        6.2
+      ],
+      [
+        "discounted([5,-1], 0)",
+        5
+      ],
+      [
+        "discounted([], 0.7)",
+        0
+      ],
+      [
+        "discounted([2,4,-2], 0.5)",
+        3.5
+      ]
+    ]
+  },
+  {
+    "section": "bellman",
+    "title": "Choose a Bellman backup",
+    "task": "Compare two routes. Each pair holds the immediate reward and the value of the next state. Return the better action value, allowing either route to win.",
+    "hint": "Discount the second number in each pair before comparing the totals.",
+    "starter": "def backup(a, b, gamma):\n    qa = a[0] + gamma * a[1]\n    qb = b[0]  # TODO: finish B\n    return (qa + qb) / 2  # TODO: optimize\n\nprint(backup([2,10], [6,3], 0.9))\n",
+    "solution": "def backup(a, b, gamma):\n    qa = a[0] + gamma * a[1]\n    qb = b[0] + gamma * b[1]\n    return max(qa, qb)\n\nprint(backup([2,10], [6,3], 0.9))\n",
+    "tests": [
+      [
+        "backup([2,10], [6,3], 0.9)",
+        11
+      ],
+      [
+        "backup([2,10], [6,3], 0.25)",
+        6.75
+      ],
+      [
+        "backup([-1,7], [-3,9], 0)",
+        -1
+      ],
+      [
+        "backup([1,0], [1,0], 0.5)",
+        1
+      ]
+    ]
+  },
+  {
+    "section": "credit",
+    "title": "Mix rewards and predictions",
+    "task": "Use the first n rewards from an episode and a prediction for the state reached. Ignore the prediction when n reaches the end. Assume n is between one and the episode length.",
+    "hint": "Begin with a zero tail at termination and the estimate otherwise. Fold the first n rewards backward.",
+    "starter": "def target(rewards, n, guess, gamma):\n    tail = guess  # TODO: check for termination\n    for r in reversed(rewards[:n]):\n        tail = r + tail  # TODO: discount\n    return tail\n\nprint(target([-1,-1,-1,10], 2, 6, 0.9))\n",
+    "solution": "def target(rewards, n, guess, gamma):\n    tail = 0 if n == len(rewards) else guess\n    for r in reversed(rewards[:n]):\n        tail = r + gamma * tail\n    return tail\n\nprint(target([-1,-1,-1,10], 2, 6, 0.9))\n",
+    "tests": [
+      [
+        "target([-1,-1,-1,10], 2, 6, 0.9)",
+        2.96
+      ],
+      [
+        "target([-1,-1,-1,10], 4, 99, 0.9)",
+        4.58
+      ],
+      [
+        "target([2,3], 1, 8, 0.5)",
+        6
+      ],
+      [
+        "target([4], 1, 7, 0.9)",
+        4
+      ]
+    ]
+  },
+  {
+    "section": "qlearn",
+    "title": "Update one Q entry",
+    "task": "The next state has several action values, or an empty list at a terminal state. Return the updated value of the action just taken.",
+    "hint": "Use the maximum next value, or zero at termination. Move partway from the old value toward the target.",
+    "starter": "def q_step(old, reward, next_q, alpha, gamma):\n    best = max(next_q) if next_q else 0\n    target = reward + gamma * best\n    return target  # TODO: use old and alpha\n\nprint(q_step(2, -1, [8,2], 0.5, 0.9))\n",
+    "solution": "def q_step(old, reward, next_q, alpha, gamma):\n    best = max(next_q) if next_q else 0\n    target = reward + gamma * best\n    return old + alpha * (target - old)\n\nprint(q_step(2, -1, [8,2], 0.5, 0.9))\n",
+    "tests": [
+      [
+        "q_step(2, -1, [8,2], 0.5, 0.9)",
+        4.1
+      ],
+      [
+        "q_step(4, 10, [], 0.5, 0.9)",
+        7
+      ],
+      [
+        "q_step(4, -1, [-2,-4], 1, 0.5)",
+        -2
+      ],
+      [
+        "q_step(7, 9, [], 0, 0.9)",
+        7
+      ]
+    ]
+  },
+  {
+    "section": "gradient",
+    "title": "Differentiate a policy",
+    "task": "The chance of A is the sigmoid of a logit. Given that probability p and mean rewards for A and B, return the derivative of the expected reward with respect to the logit.",
+    "hint": "Multiply the reward gap by the derivative of the sigmoid.",
+    "starter": "def gradient(p, a, b):\n    gap = a - b\n    return gap  # TODO: apply the chain rule\n\nprint(gradient(0.5, 7, 4))\n",
+    "solution": "def gradient(p, a, b):\n    gap = a - b\n    return gap * p * (1 - p)\n\nprint(gradient(0.5, 7, 4))\n",
+    "tests": [
+      [
+        "gradient(0.5, 7, 4)",
+        0.75
+      ],
+      [
+        "gradient(0.8, 4, 7)",
+        -0.48
+      ],
+      [
+        "gradient(0, 10, 2)",
+        0
+      ],
+      [
+        "gradient(0.6, 3, 3)",
+        0
+      ]
+    ]
+  },
+  {
+    "section": "alignment",
+    "title": "Audit the proxy",
+    "task": "A tutor can coach or rush. Each list holds learning and speed scores. Optimize the weighted score using w for speed and return the learning score of the selected action. Break ties in favor of coaching.",
+    "hint": "Keep selection and evaluation separate. Use the proxy to compare, then look up the chosen learning score.",
+    "starter": "def audit(coach, rush, w):\n    def score(x):\n        return (1-w)*x[0] + w*x[1]\n    return max(score(coach), score(rush))  # TODO: report learning\n\nprint(audit([9,3], [4,10], 0.8))\n",
+    "solution": "def audit(coach, rush, w):\n    def score(x):\n        return (1-w)*x[0] + w*x[1]\n    chosen = coach if score(coach) >= score(rush) else rush\n    return chosen[0]\n\nprint(audit([9,3], [4,10], 0.8))\n",
+    "tests": [
+      [
+        "audit([9,3], [4,10], 0.8)",
+        4
+      ],
+      [
+        "audit([9,3], [4,10], 0.2)",
+        9
+      ],
+      [
+        "audit([8,1], [1,8], 0.5)",
+        8
+      ],
+      [
+        "audit([2,7], [5,4], 0)",
+        5
+      ]
+    ]
+  },
+  {
+    "section": "map",
+    "title": "Iterate a Markov operator",
+    "task": "A two-state chain pays +1 in A and −1 in B. Each step stays put with probability p. Starting from two zeros, run n synchronous Bellman sweeps and return the estimate for A.",
+    "hint": "Both new values must use the previous pair. Compute them before assigning either value.",
+    "starter": "def sweeps(p, gamma, n):\n    a, b = 0, 0\n    for step in range(n):\n        new_a = 1 + gamma * (p*a + (1-p)*b)\n        new_b = -1  # TODO: include the next state\n        a, b = new_a, new_b\n    return a\n\nprint(sweeps(0.2, 0.9, 3))\n",
+    "solution": "def sweeps(p, gamma, n):\n    a, b = 0, 0\n    for step in range(n):\n        new_a = 1 + gamma * (p*a + (1-p)*b)\n        new_b = -1 + gamma * (p*b + (1-p)*a)\n        a, b = new_a, new_b\n    return a\n\nprint(sweeps(0.2, 0.9, 3))\n",
+    "tests": [
+      [
+        "sweeps(0.2, 0.9, 3)",
+        0.7516
+      ],
+      [
+        "sweeps(0, 0.9, 4)",
+        0.181
+      ],
+      [
+        "sweeps(1, 0.5, 4)",
+        1.875
+      ],
+      [
+        "sweeps(0.5, 0.7, 0)",
+        0
+      ]
+    ]
+  }
+]

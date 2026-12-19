@@ -42,4 +42,51 @@ pgStep(true);assert(pgN===2);assert(Number.isFinite(pgLast));$('pgReset').onclic
 $('themeToggle').onclick();assert.equal(document.documentElement.dataset.theme,'dark');$('themeToggle').onclick();assert.equal(document.documentElement.dataset.theme,'light');
 console.log('PASS: initialization, controls, deterministic movement, Bellman optimality and uniform-policy evaluation, stochastic contraction, Q-learning training/reset, sampling, full quiz, exact and sampled policy gradients, and theme switching.');`,ctx);
 
-assert((html.match(/annotation encoding="application\/x-tex"/g)||[]).length>=75,'Expected rendered LaTeX math expressions');
+assert((html.match(/annotation encoding="application\/x-tex"/g)||[]).length>=100,'Expected rendered LaTeX math expressions');
+
+const near=(x,y)=>assert(Math.abs(x-y)<1e-8, x+' vs '+y);
+ctx.near=near;
+vm.runInContext(`
+near(nStep([-1,-1,-1,10],2,6,.9).target,2.96);
+near(nStep([-1,-1,-1,10],4,999,.9).target,4.58);
+near(nStep([-1,-1,-1,10],4,999,1).target,7);
+for (const p of [0,.15,.5,.95,1]) for (const g of [0,.9,.99]) {
+  let {rho,seq,exact}=chainSeries(p,g),a=0,b=0;
+  for (let i=1;i<=20;i++){
+    [a,b]=[1+g*(p*a+(1-p)*b),-1+g*(p*b+(1-p)*a)];
+    near(seq[i],a);near(seq[i]-exact,-Math.pow(rho,i)*exact)
+  }
+}
+assert.equal(quiz.length,12);assert.equal(lectures.length,7);
+lectures.forEach(([id,n,title,section])=>{assert(id.length===11);assert($(section))});
+`,ctx);
+const embedded=html.split('<script>').find(s=>s.includes('KaTeX parse error')&&s.length>100000).split('</script>')[0];
+const kctx=vm.createContext({});vm.runInContext(embedded,kctx);
+ctx.katex={render:(expr,box,opts)=>{box.innerHTML=kctx.katex.renderToString(expr,opts)}};
+vm.runInContext(`
+for(let i=0;i<5;i++)explain(i);
+labTex.forEach(t=>tex('labMath',t));
+for(let i=1;i<=4;i++){$('steps').value=i;stepDraw()}
+for(const v of [8,2,-3]){chosenNext=v;compareDraw()}
+for(const p of [0,.65,1]){$('pAction').value=p;courier();numericBell();chainDraw()}
+`,ctx);
+console.log('PASS: embedded math renderer, n-step targets, code equations, SARSA, Bellman substitutions and spectral analysis.');
+const engine=html.match(/id="python-engine">([^<]*)</)[1];
+const source=require('node:zlib').gunzipSync(Buffer.from(engine,'base64')).toString();
+const labs=JSON.parse(html.match(/id="challenges" type="application\/json">([^<]*)</)[1]);
+assert.deepStrictEqual(labs,require('./labs.json'));
+const runPy=async(code,tests)=>{
+ let result;
+ const env=vm.createContext({setTimeout,clearTimeout,console,importScripts(){},addEventListener(){},postMessage:v=>result=v});
+ env.self=env;vm.runInContext(source,env);await env.onmessage({data:{code,tests}});
+ return result;
+};
+(async()=>{
+ for(const {title,starter,solution,tests} of labs){
+   const example=await runPy(solution,tests),initial=await runPy(starter,tests);
+   assert(!example.error,example.error);assert(!initial.error,initial.error);
+   assert(example.results.every(x=>x.pass),title);assert(initial.results.some(x=>!x.pass),title);
+ }
+ assert((await runPy('bad syntax',[])).error);
+ console.log('PASS: all '+labs.length+' Python starters, solutions, 32 numerical checks and error handling.');
+})().catch(e=>{console.error(e);process.exitCode=1});
