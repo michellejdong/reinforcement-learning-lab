@@ -4,6 +4,9 @@
 
 An independent, interactive field guide to reinforcement learning, from first principles to optimal control and AI alignment. Rather than memorizing formulas, experiment with the objects they describe: probability distributions over trajectories, discounted rewards, value functions, policies, and iterative learning dynamics.
 
+[![Reinforcement Learning Lab homepage with lesson navigation and the agent–environment diagram](https://github.com/user-attachments/assets/a7ca46b7-a570-4559-b55c-d6b0a37dc543)](https://michellejdong.github.io/reinforcement-learning-lab/)
+
+
 ## Try a ten-minute experiment
 
 Open [Watch value propagate](https://michellejdong.github.io/reinforcement-learning-lab/#iteration). Predict which cells will change after a single Bellman sweep, then update the grid and inspect a state's action values. Run the iteration until convergence, change the transition noise, and compare the optimality operator with uniform-policy evaluation.
