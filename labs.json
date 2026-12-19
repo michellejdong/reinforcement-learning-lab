@@ -214,5 +214,86 @@
       ]
     ],
     "feedback": "Use the old pair for both updates. Remember that staying in B and switching to A have different probabilities."
+  },
+  {
+    "section": "gibbs",
+    "title": "Compute a Gibbs policy",
+    "task": "Return the probability of A for values a and b at positive temperature temp. The final case uses large values, so apply the energy shift before exponentiating.",
+    "hint": "Subtract the larger action value from both before dividing by temperature. A common shift cancels during normalization.",
+    "starter": "import math\n\ndef gibbs(a, b, temp):\n    m = max(a, b)\n    wa = math.exp((a-m)/temp)\n    wb = math.exp((b-m)/temp)\n    return wa  # TODO: normalize\n\nprint(gibbs(7, 4, 1.5))\n",
+    "solution": "import math\n\ndef gibbs(a, b, temp):\n    m = max(a, b)\n    wa = math.exp((a-m)/temp)\n    wb = math.exp((b-m)/temp)\n    return wa / (wa + wb)\n\nprint(gibbs(7, 4, 1.5))\n",
+    "tests": [
+      [
+        "gibbs(7, 4, 1.5)",
+        0.8807970779778823
+      ],
+      [
+        "gibbs(2, 2, 0.1)",
+        0.5
+      ],
+      [
+        "gibbs(-3, 1, 2)",
+        0.11920292202211755
+      ],
+      [
+        "gibbs(1001, 1000, 1)",
+        0.7310585786300049
+      ]
+    ],
+    "feedback": "Each weight must be divided by the sum of both weights. Equal values should give 0.5."
+  },
+  {
+    "section": "propagator",
+    "title": "Diffuse a pulse",
+    "task": "Start a random walker at site 0 of a ring with n sites. At each step it stays with probability one half or moves one site left or right with probability one quarter each. Return the probability at site j after steps ticks.",
+    "hint": "Use a fresh array on each tick. Wrap the site index with modulo n and include walkers arriving from both sides.",
+    "starter": "def pulse(n, steps, j):\n    p = [1.0] + [0.0] * (n-1)\n    for _ in range(steps):\n        old = p\n        p = [0.0] * n\n        for i in range(n):\n            p[i] = old[i]/2  # TODO: neighbors\n    return p[j % n]\n\nprint(pulse(15, 4, 2))\n",
+    "solution": "def pulse(n, steps, j):\n    p = [1.0] + [0.0] * (n-1)\n    for _ in range(steps):\n        old = p\n        p = [0.0] * n\n        for i in range(n):\n            p[i] = (old[i]/2 + old[(i-1)%n]/4\n                    + old[(i+1)%n]/4)\n    return p[j % n]\n\nprint(pulse(15, 4, 2))\n",
+    "tests": [
+      [
+        "pulse(15, 4, 2)",
+        0.109375
+      ],
+      [
+        "pulse(15, 1, 14)",
+        0.25
+      ],
+      [
+        "pulse(5, 2, 0)",
+        0.375
+      ],
+      [
+        "pulse(7, 0, 0)",
+        1
+      ]
+    ],
+    "feedback": "Check the edge of the ring. Mass leaving site 0 to the left must reappear at the last site."
+  },
+  {
+    "section": "control",
+    "title": "Stabilize a particle",
+    "task": "Return the optimal positive feedback gain for effort cost c and discount rate rho. Use the stable root of the quadratic equation. Both parameters are positive.",
+    "hint": "Use the quadratic formula. The product of the two roots is negative, so only one is a restoring gain.",
+    "starter": "import math\n\ndef gain(c, rho):\n    disc = rho*rho + 4/c\n    return math.sqrt(disc)  # TODO: solve for k\n\nprint(gain(1, 0.5))\n",
+    "solution": "import math\n\ndef gain(c, rho):\n    disc = rho*rho + 4/c\n    return (math.sqrt(disc) - rho) / 2\n\nprint(gain(1, 0.5))\n",
+    "tests": [
+      [
+        "gain(1, 0.5)",
+        0.7807764064044151
+      ],
+      [
+        "gain(0.5, 1)",
+        1
+      ],
+      [
+        "gain(4, 1)",
+        0.20710678118654757
+      ],
+      [
+        "gain(0.25, 2)",
+        1.2360679774997898
+      ]
+    ],
+    "feedback": "Check the sign of the discount term. A positive gain makes a positive displacement trigger a negative drift."
   }
 ]

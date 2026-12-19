@@ -57,7 +57,7 @@ for (const p of [0,.15,.5,.95,1]) for (const g of [0,.9,.99]) {
     near(seq[i],a);near(seq[i]-exact,-Math.pow(rho,i)*exact)
   }
 }
-assert.equal(quiz.length,12);assert.equal(lectures.length,7);
+assert.equal(quiz.length,16);assert.equal(lectures.length,20);
 lectures.forEach(([id,n,title,section])=>{assert(id.length===11);assert($(section))});
 `,ctx);
 const embedded=html.split('<script>').find(s=>s.includes('KaTeX parse error')&&s.length>100000).split('</script>')[0];
@@ -88,5 +88,40 @@ const runPy=async(code,tests)=>{
    assert(example.results.every(x=>x.pass),title);assert(initial.results.some(x=>!x.pass),title);
  }
  assert((await runPy('bad syntax',[])).error);
- console.log('PASS: all '+labs.length+' Python starters, solutions, 32 numerical checks and error handling.');
+ console.log('PASS: all '+labs.length+' Python starters, solutions, 44 numerical checks and error handling.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// Physics experiments. Compare analytical results to independent constructions.
+vm.runInContext(`
+for (const p of [0,.25,.75,1]) for(const q of [.5,.8,1])for(const first of [-1,0,1]){
+ const model=walkModel(p,q,first);
+ model.layers.forEach(layer=>near(layer.reduce((a,b)=>a+b,0),1));
+ near(model.layers[4].reduce((s,v,i)=>s+v*(2*i-4),0),model.mean);
+ near(p*walkModel(p,q,1).mean+(1-p)*walkModel(p,q,-1).mean,walkModel(p,q,0).mean)
+}
+for (const gap of [-6,0,1,6]) for(const temp of [.1,1.5,6]){
+ const m=gibbsModel(gap,temp),h=1e-5;
+ near(m.p+m.r,1);near(m.soft,m.reward+m.bonus);
+ near((gibbsModel(gap+h,temp).soft-gibbsModel(gap-h,temp).soft)/(2*h),m.p);
+ near((gibbsModel(gap+h,temp).p-gibbsModel(gap-h,temp).p)/(2*h),m.response)
+}
+for(const n of [0,1,4,90])for(const g of [0,.5,.92,.995]){
+ const {pulse,values:v,mass}=heatModel(n,g);
+ near(pulse.reduce((s,x)=>s+x,0),1);near(mass.reduce((s,x)=>s+x,0),1);
+ v.forEach((x,i)=>near(x,Number(i===7)+g*(x/2+(v[(i+1)%15]+v[(i+14)%15])/4)));
+}
+near(heatModel(4,.92).pulse[9],.109375);
+for(const c of [.25,1,5])for(const D of [0,.4,.8])for(const rho of [.1,.5,2]){
+ const {k,cost,width,moments}=trapModel(c,D,rho);
+ near(k,trapModel(c,0,rho).k);near(k*k+rho*k,1/c);
+ near(rho*cost,.5*(1+c*k*k)-k*k*c+D*c*k);
+ near(width*width*k,D);near(moments(0).sd,0);near(moments(0).mean,1);
+}
+drawPhysics();sampleWalk();assert.equal(walkTrials,500);resetWalk();near(walkTrials,0);
+assert.equal(new Set(playlistOrder).size,20);
+assert.equal(new Set(lectures.map(l=>l[0])).size,20);
+playlistOrder.forEach(i=>assert(lectures[i]));
+`,ctx);
+assert.equal(labs.length,11);
+console.log('PASS: path probabilities, Gibbs response, lattice Green function, feedback control and 20 lecture mappings.');
+
