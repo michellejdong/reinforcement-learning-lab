@@ -4,7 +4,7 @@
 
 A first course in reinforcement learning built around experiments. Choose a route, follow the rewards, derive a Bellman backup and train an agent in the same gridworld. Each of the ten chapters connects an idea to a calculation you can change.
 
-[![The original gridworld field guide, before the Python and video expansion](https://github.com/user-attachments/assets/a7ca46b7-a570-4559-b55c-d6b0a37dc543)](https://michellejdong.github.io/reinforcement-learning-lab/)
+[![Reinforcement Learning Lab in dark mode, showing the two-route discount experiment and chapter navigation](https://github.com/user-attachments/assets/41dabe6a-4d6c-4e54-ae30-7045ac5dd407)](https://michellejdong.github.io/reinforcement-learning-lab/)
 
 ## A ten-minute route through the guide
 
