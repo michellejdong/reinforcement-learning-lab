@@ -2,10 +2,10 @@
   {
     "section": "expectation",
     "title": "Average over a policy",
-    "task": "A delivery robot chooses a shortcut with probability p. It succeeds with probability success for 10 points and loses 5 otherwise. The safe route averages 4. Return the policy’s expected score.",
+    "task": "A delivery robot chooses a shortcut with probability p. It succeeds with probability q (called success in the code) for 10 points and loses 5 otherwise. The safe route averages 4. Return the policy’s expected score.",
     "hint": "Compute the shortcut average first. Then use both policy probabilities.",
-    "starter": "def policy_value(p, success):\n    shortcut = success * 10 + (1 - success) * (-5)\n    safe = 4\n    return shortcut  # TODO: mix both routes\n\nprint(policy_value(0.65, 0.8))\n",
-    "solution": "def policy_value(p, success):\n    shortcut = success * 10 + (1 - success) * (-5)\n    return p * shortcut + (1 - p) * 4\n\nprint(policy_value(0.65, 0.8))\n",
+    "starter": "def policy_value(p, success):\n    shortcut = 10*success - 5*(1-success)\n    safe = 4\n    return shortcut  # TODO: mix both routes\n\nprint(round(policy_value(0.65, 0.8), 4))\n",
+    "solution": "def policy_value(p, success):\n    shortcut = 10*success - 5*(1-success)\n    return p * shortcut + (1 - p) * 4\n\nprint(round(policy_value(0.65, 0.8), 4))\n",
     "tests": [
       [
         "policy_value(0.65, 0.8)",
@@ -23,7 +23,8 @@
         "policy_value(0.5, 0.5)",
         3.25
       ]
-    ]
+    ],
+    "feedback": "Weight the two routes separately. If the policy never takes A, only B contributes."
   },
   {
     "section": "discount",
@@ -49,7 +50,8 @@
         "discounted([2,4,-2], 0.5)",
         3.5
       ]
-    ]
+    ],
+    "feedback": "The first reward has weight one. Check where the discount is applied at each step."
   },
   {
     "section": "bellman",
@@ -75,7 +77,8 @@
         "backup([1,0], [1,0], 0.5)",
         1
       ]
-    ]
+    ],
+    "feedback": "Compare both complete returns. A maximum can pick either route, even when both values are negative."
   },
   {
     "section": "credit",
@@ -101,7 +104,8 @@
         "target([4], 1, 7, 0.9)",
         4
       ]
-    ]
+    ],
+    "feedback": "Check the number of rewards you used. An episode that has ended has no predicted tail."
   },
   {
     "section": "qlearn",
@@ -127,7 +131,8 @@
         "q_step(7, 9, [], 0, 0.9)",
         7
       ]
-    ]
+    ],
+    "feedback": "Check how far you moved toward the target. The learning rate controls the step size."
   },
   {
     "section": "gradient",
@@ -153,7 +158,8 @@
         "gradient(0.6, 3, 3)",
         0
       ]
-    ]
+    ],
+    "feedback": "The reward gap gives the derivative with respect to probability. Include how fast probability changes with the logit."
   },
   {
     "section": "alignment",
@@ -179,7 +185,8 @@
         "audit([2,7], [5,4], 0)",
         5
       ]
-    ]
+    ],
+    "feedback": "Select by the weighted score, then report learning alone. On a tie, pick coaching."
   },
   {
     "section": "map",
@@ -205,6 +212,7 @@
         "sweeps(0.5, 0.7, 0)",
         0
       ]
-    ]
+    ],
+    "feedback": "Use the old pair for both updates. Remember that staying in B and switching to A have different probabilities."
   }
 ]
